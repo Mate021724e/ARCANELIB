@@ -1,0 +1,91 @@
+@startuml domain_model
+
+class Book {
+  id: str
+  title: str
+  author: str
+  isbn: str
+  genre: Genre
+  year: int
+  total_copies: int
+  available_copies: int
+  status: BookStatus
+}
+
+class User {
+  id: str
+  name: str
+  email: str
+  role: UserRole
+  status: UserStatus
+  active_loans: List[str]
+  active_reservations: List[str]
+  unpaid_fines: float
+}
+
+class Loan {
+  id: str
+  user_id: str
+  book_id: str
+  borrowed_at: datetime
+  due_date: datetime
+  returned_at: datetime
+  status: LoanStatus
+  fine_amount: float
+  extended_count: int
+}
+
+class Reservation {
+  id: str
+  user_id: str
+  book_id: str
+  status: ReservationStatus
+  priority: int
+  expires_at: datetime
+}
+
+enum UserRole {
+  READER
+  LIBRARIAN
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  SUSPENDED
+}
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+  OVERDUE
+  LOST
+}
+
+enum ReservationStatus {
+  PENDING
+  READY
+  FULFILLED
+  CANCELLED
+}
+
+enum Genre {
+  FICTION
+  NON_FICTION
+  MANUSCRIPT
+  CODEX
+  SCROLL
+}
+
+User "1" --> "0..*" Loan : has
+User "1" --> "0..*" Reservation : has
+Book "1" --> "0..*" Loan : referenced in
+Book "1" --> "0..*" Reservation : queued in
+User --> UserRole
+User --> UserStatus
+Loan --> LoanStatus
+Reservation --> ReservationStatus
+Book --> Genre
+
+@enduml

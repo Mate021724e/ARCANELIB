@@ -1,0 +1,27 @@
+# Project rules
+
+## Architecture
+- Every concrete class that stores data must implement an interface from src/storage/interfaces.py
+- Services depend on interfaces only, never on concrete implementations
+- No external databases, APIs or file-system persistence; all storage is in-memory
+
+## Code style
+- Write tests before implementation (TDD)
+- Each test file mirrors its source: src/services/x.py -> tests/unit/test_x.py
+- Use pytest and pytest-cov; do not use unittest directly
+- Custom exceptions live in src/utils/exceptions.py
+- IDs are generated via src/utils/id_generator.py
+
+## Patterns
+- Fine calculation: Strategy pattern (src/services/fine_strategies.py)
+- Availability notifications: Observer pattern (src/services/observer.py)
+- Adding a new pattern requires updating docs/diagrams/
+
+## Forbidden
+- No external databases, files, or HTTP calls anywhere in src/ or tests/
+- No concrete repository instantiation inside services
+- No unittest.mock unless testing the observer bus itself
+
+## Coverage
+- Minimum 70%, target 80%+
+- Every exception path must have a corresponding test

@@ -1,0 +1,157 @@
+@startuml class_diagram
+
+package "storage" {
+  interface IBookRepository {
+    + add(book): Book
+    + get_by_id(id): Book
+    + get_all(): List[Book]
+    + update(book): Book
+    + delete(id): bool
+    + find_by_isbn(isbn): Book
+    + find_by_title(title): List[Book]
+    + find_by_author(author): List[Book]
+    + find_available(): List[Book]
+  }
+
+  interface IUserRepository {
+    + add(user): User
+    + get_by_id(id): User
+    + get_all(): List[User]
+    + update(user): User
+    + find_by_email(email): User
+    + find_active(): List[User]
+    + find_blocked(): List[User]
+  }
+
+  interface ILoanRepository {
+    + add(loan): Loan
+    + get_by_id(id): Loan
+    + get_all(): List[Loan]
+    + update(loan): Loan
+    + find_by_user(user_id): List[Loan]
+    + find_active(): List[Loan]
+    + find_overdue(): List[Loan]
+    + find_returned(): List[Loan]
+  }
+
+  interface IReservationRepository {
+    + add(res): Reservation
+    + get_by_id(id): Reservation
+    + get_all(): List[Reservation]
+    + update(res): Reservation
+    + delete(id): bool
+    + find_by_user(user_id): List[Reservation]
+    + get_queue_for_book(book_id): List[Reservation]
+  }
+
+  interface IFineCalculator {
+    + calculate(loan: Loan): float
+  }
+
+  class InMemoryBookRepository
+  class InMemoryUserRepository
+  class InMemoryLoanRepository
+  class InMemoryReservationRepository
+
+  IBookRepository <|.. InMemoryBookRepository
+  IUserRepository <|.. InMemoryUserRepository
+  ILoanRepository <|.. InMemoryLoanRepository
+  IReservationRepository <|.. InMemoryReservationRepository
+}
+
+package "services (Strategy)" {
+  class StandardFineStrategy {
+    + calculate(loan): float
+  }
+  class ProgressiveFineStrategy {
+    + calculate(loan): float
+  }
+  class FlatFineStrategy {
+    + calculate(loan): float
+  }
+  class WeeklyFineStrategy {
+    + calculate(loan): float
+  }
+  class GracePeriodFineStrategy {
+    + calculate(loan): float
+  }
+  class ZeroToleranceFineStrategy {
+    + calculate(loan): float
+  }
+
+  IFineCalculator <|.. StandardFineStrategy
+  IFineCalculator <|.. ProgressiveFineStrategy
+  IFineCalculator <|.. FlatFineStrategy
+  IFineCalculator <|.. WeeklyFineStrategy
+  IFineCalculator <|.. GracePeriodFineStrategy
+  IFineCalculator <|.. ZeroToleranceFineStrategy
+}
+
+package "services (Observer)" {
+  interface ILibraryObserver {
+    + update(event, data): void
+  }
+
+  class LibraryEventBus {
+    + subscribe(event, observer): void
+    + unsubscribe(event, observer): void
+    + publish(event, data): void
+  }
+
+  class NotificationObserver
+  class AuditObserver
+  class ReservationNotifyObserver
+
+  ILibraryObserver <|.. NotificationObserver
+  ILibraryObserver <|.. AuditObserver
+  ILibraryObserver <|.. ReservationNotifyObserver
+  LibraryEventBus o-- ILibraryObserver
+}
+
+package "services" {
+  class BookService {
+    + add_book(...): Book
+    + get_book(id): Book
+    + update_book(id, ...): Book
+    + delete_book(id): bool
+    + find_by_title(title): List[Book]
+    + find_by_author(author): List[Book]
+    + get_statistics(): dict
+  }
+
+  class UserService {
+    + register_reader(...): User
+    + register_librarian(...): User
+    + block_user(id, reason, by): User
+    + unblock_user(id, by): User
+    + pay_fines(id, amount): float
+  }
+
+  class LoanService {
+    + borrow_book(user_id, book_id): Loan
+    + return_book(loan_id): Loan
+    + extend_loan(loan_id): Loan
+    + process_overdue_fines(): int
+    + set_fine_strategy(strategy): void
+  }
+
+  class ReservationService {
+    + reserve_book(user_id, book_id): Reservation
+    + cancel_reservation(res_id): Reservation
+    + get_queue(book_id): List[Reservation]
+  }
+
+  BookService --> IBookRepository
+  UserService --> IUserRepository
+  LoanService --> ILoanRepository
+  LoanService --> IBookRepository
+  LoanService --> IUserRepository
+  LoanService --> IFineCalculator
+  LoanService --> LibraryEventBus
+  ReservationService --> IReservationRepository
+  ReservationService --> IBookRepository
+  ReservationService --> IUserRepository
+  ReservationService --> LibraryEventBus
+}
+
+@enduml
